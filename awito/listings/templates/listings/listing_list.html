@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Объявления — Доска объявлений{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Свежие объявления</h1>
+        <p class="lead">Покупайте и продавайте вещи рядом с вами.</p>
+    </div>
+    {% if listings %}
+        <span class="count">Найдено: {{ paginator.count }}</span>
+    {% endif %}
+</section>
+
+{% if listings %}
+    <div class="grid">
+        {% for listing in listings %}
+            <a class="card" href="{{ listing.get_absolute_url }}">
+                <div class="card-meta">
+                    <span class="badge">Продажа</span>
+                    <time datetime="{{ listing.created_at|date:'c' }}">{{ listing.created_at|date:"d.m.Y" }}</time>
+                </div>
+                <h2 class="card-title">{{ listing.title }}</h2>
+                <p class="card-excerpt">{{ listing.description|truncatechars:90 }}</p>
+                <div class="card-bottom">
+                    <span class="card-price">{{ listing.price_display }}</span>
+                    <span class="card-more">Подробнее →</span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav class="pagination" aria-label="Навигация по страницам">
+            {% if page_obj.has_previous %}
+                <a class="page-btn" href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+            {% endif %}
+            <span class="page-info">Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="page-btn" href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="empty">
+        <h2>Пока нет объявлений</h2>
+        <p>Объявления появятся здесь, как только их добавят.</p>
+    </div>
+{% endif %}
+{% endblock %}

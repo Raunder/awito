@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} — Доска объявлений{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'listing_list' %}">← Все объявления</a>
+
+<div class="detail-layout">
+    <article class="detail-card">
+        <div class="detail-meta">
+            <span class="badge">Продажа</span>
+            <time datetime="{{ listing.created_at|date:'c' }}">
+                Размещено {{ listing.created_at|date:"d.m.Y" }}
+            </time>
+        </div>
+
+        <h1 class="detail-title">{{ listing.title }}</h1>
+        <p class="detail-price">{{ listing.price_display }}</p>
+
+        <h2 class="section-title">Описание</h2>
+        <div class="detail-description">{{ listing.description|linebreaks }}</div>
+    </article>
+
+    <aside class="seller-card">
+        <h2 class="section-title">Контакты продавца</h2>
+        <p class="seller-name">{{ listing.seller.name }}</p>
+        <ul class="contact-list">
+            <li>
+                <span class="contact-label">Телефон</span>
+                <a href="tel:{{ listing.seller.phone }}">{{ listing.seller.phone }}</a>
+            </li>
+            <li>
+                <span class="contact-label">Email</span>
+                <a href="mailto:{{ listing.seller.email }}">{{ listing.seller.email }}</a>
+            </li>
+        </ul>
+        <p class="seller-note">
+            Перед покупкой ознакомьтесь с <a href="{% url 'rules' %}">правилами сайта</a>.
+        </p>
+    </aside>
+</div>
+{% endblock %}
