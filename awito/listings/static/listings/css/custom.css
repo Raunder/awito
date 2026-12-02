@@ -1,0 +1,11 @@
+.listing-title {
+    text-decoration: none;
+}
+
+.listing-title:hover {
+    text-decoration: underline;
+}
+
+.favorite-btn {
+    min-width: 9.5rem;
+}

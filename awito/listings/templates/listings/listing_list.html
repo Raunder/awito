@@ -3,49 +3,122 @@
 {% block title %}Объявления — Доска объявлений{% endblock %}
 
 {% block content %}
-<section class="page-head">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
     <div>
-        <h1>Свежие объявления</h1>
-        <p class="lead">Покупайте и продавайте вещи рядом с вами.</p>
+        <h1 class="h2 mb-1">Свежие объявления</h1>
+        <p class="text-secondary mb-0">Покупайте и продавайте вещи рядом с вами.</p>
     </div>
-    {% if listings %}
-        <span class="count">Найдено: {{ paginator.count }}</span>
-    {% endif %}
-</section>
+    <span class="text-secondary small">Найдено: {{ paginator.count }}</span>
+</div>
+
+<form class="bg-white border rounded-3 p-3 mb-4" method="get" action="{% url 'listing_list' %}" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-lg-4">
+            <label class="form-label small text-secondary" for="search-q">Поиск</label>
+            <input class="form-control" id="search-q" type="search" name="q"
+                   value="{{ search_query }}" placeholder="Название или описание">
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small text-secondary" for="min-price">Цена от, ₽</label>
+            <input class="form-control" id="min-price" type="number" name="min_price"
+                   value="{{ min_price }}" min="0" step="1" placeholder="0">
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label small text-secondary" for="max-price">Цена до, ₽</label>
+            <input class="form-control" id="max-price" type="number" name="max_price"
+                   value="{{ max_price }}" min="0" step="1" placeholder="Без ограничений">
+        </div>
+        <div class="col-12 col-lg-2">
+            <label class="form-label small text-secondary" for="sort">Сортировка</label>
+            <select class="form-select" id="sort" name="sort">
+                <option value="new"{% if sort == 'new' %} selected{% endif %}>Сначала новые</option>
+                <option value="price_asc"{% if sort == 'price_asc' %} selected{% endif %}>Сначала дешёвые</option>
+                <option value="price_desc"{% if sort == 'price_desc' %} selected{% endif %}>Сначала дорогие</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button class="btn btn-primary flex-grow-1" type="submit">Найти</button>
+            <a class="btn btn-outline-secondary" href="{% url 'listing_list' %}">Сброс</a>
+        </div>
+    </div>
+</form>
 
 {% if listings %}
-    <div class="grid">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 g-lg-4">
         {% for listing in listings %}
-            <a class="card" href="{{ listing.get_absolute_url }}">
-                <div class="card-meta">
-                    <span class="badge">Продажа</span>
-                    <time datetime="{{ listing.created_at|date:'c' }}">{{ listing.created_at|date:"d.m.Y" }}</time>
+            <div class="col">
+                <div class="card h-100 border">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="badge text-bg-light border">Продажа</span>
+                            <time class="small text-secondary" datetime="{{ listing.created_at|date:'c' }}">
+                                {{ listing.created_at|date:"d.m.Y" }}
+                            </time>
+                        </div>
+
+                        <h2 class="h5 card-title mb-2">
+                            <a class="listing-title text-reset" href="{{ listing.get_absolute_url }}">{{ listing.title }}</a>
+                        </h2>
+                        <p class="card-text small text-secondary mb-3">{{ listing.description|truncatechars:90 }}</p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
+                            <span class="fs-5 fw-bold">{{ listing.price_display }}</span>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary favorite-btn position-relative z-2"
+                                    data-favorite-id="{{ listing.pk }}"
+                                    aria-pressed="false">В избранное</button>
+                        </div>
+                    </div>
                 </div>
-                <h2 class="card-title">{{ listing.title }}</h2>
-                <p class="card-excerpt">{{ listing.description|truncatechars:90 }}</p>
-                <div class="card-bottom">
-                    <span class="card-price">{{ listing.price_display }}</span>
-                    <span class="card-more">Подробнее →</span>
-                </div>
-            </a>
+            </div>
         {% endfor %}
     </div>
 
     {% if is_paginated %}
-        <nav class="pagination" aria-label="Навигация по страницам">
-            {% if page_obj.has_previous %}
-                <a class="page-btn" href="?page={{ page_obj.previous_page_number }}">← Назад</a>
-            {% endif %}
-            <span class="page-info">Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-                <a class="page-btn" href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
-            {% endif %}
+        <nav class="mt-4" aria-label="Навигация по страницам">
+            <ul class="pagination justify-content-center mb-2">
+                <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                    {% if page_obj.has_previous %}
+                        <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}"
+                           aria-label="Предыдущая страница">Назад</a>
+                    {% else %}
+                        <span class="page-link" aria-disabled="true">Назад</span>
+                    {% endif %}
+                </li>
+
+                {% for number in paginator.page_range %}
+                    {% if number == page_obj.number %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ number }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="{% querystring page=number %}">{{ number }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+                    {% if page_obj.has_next %}
+                        <a class="page-link" href="{% querystring page=page_obj.next_page_number %}"
+                           aria-label="Следующая страница">Вперёд</a>
+                    {% else %}
+                        <span class="page-link" aria-disabled="true">Вперёд</span>
+                    {% endif %}
+                </li>
+            </ul>
+            <p class="text-center small text-secondary mb-0">
+                Страница {{ page_obj.number }} из {{ paginator.num_pages }}
+            </p>
         </nav>
     {% endif %}
 {% else %}
-    <div class="empty">
-        <h2>Пока нет объявлений</h2>
-        <p>Объявления появятся здесь, как только их добавят.</p>
+    <div class="bg-white border rounded-3 p-5 text-center">
+        {% if has_filters %}
+            <h2 class="h5">Ничего не найдено</h2>
+            <p class="text-secondary">Попробуйте изменить запрос или сбросить фильтры.</p>
+            <a class="btn btn-outline-secondary" href="{% url 'listing_list' %}">Сбросить фильтры</a>
+        {% else %}
+            <h2 class="h5">Пока нет объявлений</h2>
+            <p class="text-secondary">Объявления появятся здесь, как только их добавят.</p>
+            <a class="btn btn-primary" href="{% url 'listing_create' %}">Подать объявление</a>
+        {% endif %}
     </div>
 {% endif %}
 {% endblock %}

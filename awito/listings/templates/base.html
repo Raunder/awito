@@ -1,41 +1,54 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="h-100">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Доска объявлений{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'listings/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'listings/vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'listings/css/custom.css' %}">
 </head>
-<body>
-<header class="site-header">
-    <div class="container header-inner">
-        <a class="brand" href="{% url 'listing_list' %}">
-            <span class="brand-mark">Д</span>
-            <span class="brand-text">Доска<small>объявлений</small></span>
-        </a>
-        <nav class="nav">
-            <a href="{% url 'listing_list' %}"
-               class="nav-link{% if request.resolver_match.url_name == 'listing_list' %} is-active{% endif %}">
-                Объявления
-            </a>
-            <a href="{% url 'rules' %}"
-               class="nav-link{% if request.resolver_match.url_name == 'rules' %} is-active{% endif %}">
-                Правила сайта
-            </a>
-        </nav>
-    </div>
-</header>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
 
-<main class="container main">
+<nav class="navbar bg-white border-bottom" aria-label="Основная навигация">
+    <div class="container flex-wrap gap-2 py-2">
+        <a class="navbar-brand fw-semibold mb-0" href="{% url 'listing_list' %}">Доска объявлений</a>
+
+        {% with current=request.resolver_match.url_name %}
+            <div class="d-flex flex-wrap align-items-center gap-1 gap-sm-2 ms-auto">
+                <a class="nav-link px-2{% if current == 'listing_list' or current == 'listing_detail' %} active fw-semibold{% endif %}"
+                   href="{% url 'listing_list' %}">Объявления</a>
+                <a class="nav-link px-2{% if current == 'rules' %} active fw-semibold{% endif %}"
+                   href="{% url 'rules' %}">Правила</a>
+                <a class="nav-link px-2{% if current == 'favorites' %} active fw-semibold{% endif %}"
+                   href="{% url 'favorites' %}">
+                    Избранное
+                    <span id="favorites-count" class="badge text-bg-secondary d-none">0</span>
+                </a>
+                <a class="btn btn-primary btn-sm ms-1" href="{% url 'listing_create' %}">Подать объявление</a>
+            </div>
+        {% endwith %}
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5 flex-grow-1">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
     {% block content %}{% endblock %}
 </main>
 
-<footer class="site-footer">
-    <div class="container footer-inner">
+<footer class="border-top bg-white py-3">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-secondary">
         <span>© {% now "Y" %} Доска объявлений</span>
         <span>Частные объявления о продаже вещей</span>
     </div>
 </footer>
+
+<script src="{% static 'listings/js/favorites.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>
